@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090609"><title>Love in Every Language — Text Portrait</title>
+<style>
+:root{--gold:#f2d18a;--gold2:#fff0c6;--bg:#090609;--muted:#b9aeb5}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 42% 46%,#24151d 0%,#100b10 46%,#080608 100%);overflow-x:hidden}
+.topbar{height:58px;border-bottom:1px solid #ffffff14;display:flex;align-items:center;justify-content:space-between;padding:0 26px;color:#f8ead0;font-size:13px;letter-spacing:.06em}
+.brand{font-family:Georgia,serif;font-size:19px}.brand b{color:var(--gold);font-weight:400;font-style:italic}.tag{color:#9e9299;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.layout{width:min(1450px,100%);min-height:calc(100vh - 58px);margin:auto;padding:34px clamp(16px,3vw,44px);display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:34px;align-items:center}
+.stage{min-width:0;display:flex;align-items:center;justify-content:center;position:relative}
+.canvas-shell{width:min(100%,920px);aspect-ratio:1.22/1;position:relative;display:grid;place-items:center;background:#0c090c;border:1px solid #d8b66b24;box-shadow:0 24px 100px #0009,0 0 65px #d7a74a0b;overflow:hidden}
+canvas{width:100%;height:100%;display:block;cursor:none;touch-action:pan-y}
+.cursor{position:absolute;left:0;top:0;width:42px;height:42px;border:1px solid #ffe3a9;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);opacity:0;box-shadow:0 0 24px #ffdf9c77;transition:opacity .2s;mix-blend-mode:screen}
+.cursor:after{content:'';position:absolute;inset:15px;border-radius:50%;background:#fff2d5;box-shadow:0 0 12px #fff}
+.canvas-shell:hover .cursor{opacity:.9}
+.sidebar{align-self:center;padding:8px 0}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.24em;text-transform:uppercase;margin-bottom:14px}
+h1{font:400 clamp(30px,3.1vw,43px)/1.12 Georgia,serif;margin:0 0 14px;letter-spacing:-.03em}h1 em{color:var(--gold);font-weight:400}
+.desc{font-size:13px;line-height:1.8;color:#c3b7bf;margin:0 0 22px}.upload{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 16px;border-radius:999px;background:linear-gradient(110deg,#f6d998,#e9bd78);color:#24170e;font-weight:700;font-size:13px;cursor:pointer;border:0;box-shadow:0 6px 28px #d6a24c24}.upload:hover{filter:brightness(1.08)}input[type=file]{display:none}
+.controls{margin-top:22px;padding-top:18px;border-top:1px solid #ffffff17}.control-label{display:block;color:#d8cbd1;font-size:11px;margin:13px 0 7px}.text-input{width:100%;border:1px solid #ffffff22;border-radius:9px;background:#120e13;color:#fff;padding:11px 12px;font:13px inherit;outline:none}.text-input:focus{border-color:#dcbf7b}.range-row{display:flex;align-items:center;gap:10px}.range-row input{width:100%;accent-color:#e9c47d}.range-row small{color:#b4a8ae;font-size:10px;white-space:nowrap}
+.btn-row{display:flex;gap:8px;margin-top:15px}.small-btn{flex:1;padding:10px;border:1px solid #ffffff2c;background:#ffffff0c;color:#f6e8ce;border-radius:8px;font-size:11px;cursor:pointer}.small-btn:hover{background:#ffffff18}.help{font-size:10px;color:#9e929a;line-height:1.7;margin-top:15px}.bottom-note{text-align:center;color:#847780;font-size:10px;letter-spacing:.14em;margin:0 0 24px}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:24px;padding-top:22px}.stage{order:1}.sidebar{order:2;width:min(560px,100%);margin:auto}.canvas-shell{width:100%;aspect-ratio:1/1}.topbar{padding:0 16px}}
+@media(max-width:480px){.canvas-shell{aspect-ratio:.88/1}.layout{padding-left:12px;padding-right:12px}.tag{font-size:9px}}
+</style></head>
+<body>
+<header class="topbar"><div class="brand">Little <b>Love</b> Studio</div><div class="tag">An interactive text portrait</div></header>
+<main class="layout">
+<section class="stage"><div class="canvas-shell" id="shell"><canvas id="art" aria-label="Interactive portrait made from romantic words"></canvas><div class="cursor" id="cursor"></div></div></section>
+<aside class="sidebar"><div class="eyebrow">A thousand words, one feeling</div><h1>Turn their photo into <em>“I love you”</em></h1><p class="desc">Thousands of tiny words form a portrait. Move your cursor across the artwork and watch the image gently come into focus.</p>
+<label class="upload" for="photoInput">＋ &nbsp; Choose a photo</label><input id="photoInput" type="file" accept="image/*">
+<div class="controls"><label class="control-label" for="phrase">Words in your portrait</label><input class="text-input" id="phrase" value="I love you, in every language I could find" maxlength="100">
+<label class="control-label" for="strength">Cursor reveal</label><div class="range-row"><input id="strength" type="range" min="40" max="220" value="125"><small id="strengthVal">125 px</small></div>
+<div class="btn-row"><button class="small-btn" id="reset">Reset cursor</button><button class="small-btn" id="save">Save image</button></div>
+<p class="help">Tip: Move your mouse slowly over the portrait. On a phone, drag your finger over it. Choose any photo to replace the sample.</p></div></aside>
+</main><p class="bottom-note">MADE OF WORDS · MADE WITH FEELING</p>
+<script>
+(()=>{
+const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d',{alpha:false}),shell=document.querySelector('#shell'),cursor=document.querySelector('#cursor');
+const photoInput=document.querySelector('#photoInput'),phraseInput=document.querySelector('#phrase'),strengthInput=document.querySelector('#strength'),strengthVal=document.querySelector('#strengthVal');
+let source=new Image(),photoReady=false,points=[],W=0,H=0,dpr=1,mouse={x:-9999,y:-9999,tx:-9999,ty:-9999,active:false},phrase=phraseInput.value,lastPhrase=phrase,frame=0;
+const words=['I love you','te amo','je t’aime','ti amo','ya tebya lyublyu','愛してる','我爱你','আমি তোমাকে ভালোবাসি','أنا أحبك','मैं तुमसे प्यार करता हूँ','사랑해','eu te amo','ich liebe dich','love always','forever yours'];
+function loadImage(src){const img=new Image();img.onload=()=>{source=img;photoReady=true;build();};img.src=src;}
+loadImage('assets/default-photo.webp');
+function resize(){const r=shell.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);build();}
+function build(){if(!photoReady||!W||!H)return;const off=document.createElement('canvas'),o=off.getContext('2d',{willReadFrequently:true});const targetW=Math.max(180,Math.floor(W/3.1)),targetH=Math.max(180,Math.floor(H/3.1));off.width=targetW;off.height=targetH;const scale=Math.max(targetW/source.width,targetH/source.height),sw=targetW/scale,sh=targetH/scale;o.drawImage(source,(source.width-sw)/2,(source.height-sh)/2,sw,sh,0,0,targetW,targetH);const data=o.getImageData(0,0,targetW,targetH).data;points=[];const step=3;for(let y=0;y<targetH;y+=step){for(let x=0;x<targetW;x+=step){let k=(y*targetW+x)*4;let lum=(data[k]*.299+data[k+1]*.587+data[k+2]*.114)/255;let tint=(data[k]*.6+data[k+1]*.3+data[k+2]*.1)/255;points.push({x:x/targetW*W,y:y/targetH*H,lum,tint,seed:Math.random()});}}}
+function pointer(e){const r=canvas.getBoundingClientRect();mouse.tx=e.clientX-r.left;mouse.ty=e.clientY-r.top;mouse.active=true;}
+canvas.addEventListener('pointermove',pointer);canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture?.(e.pointerId);pointer(e)});canvas.addEventListener('pointerleave',()=>{mouse.active=false;mouse.tx=-9999;mouse.ty=-9999});
+function draw(){requestAnimationFrame(draw);if(!W||!H)return;frame++;mouse.x+=(mouse.tx-mouse.x)*.16;mouse.y+=(mouse.ty-mouse.y)*.16;if(mouse.active){cursor.style.left=mouse.x+'px';cursor.style.top=mouse.y+'px';}ctx.fillStyle='#0b080b';ctx.fillRect(0,0,W,H);if(!photoReady){ctx.fillStyle='#f0d28e';ctx.font='16px Georgia';ctx.textAlign='center';ctx.fillText('Loading portrait…',W/2,H/2);return;}
+const base=Math.max(7,Math.min(11,W/75));ctx.textAlign='center';ctx.textBaseline='middle';let idx=0;for(const p of points){const dx=p.x-mouse.x,dy=p.y-mouse.y,dist=Math.hypot(dx,dy),radius=Number(strengthInput.value),influence=Math.max(0,1-dist/radius);const reveal=.25+influence*.75;const brightness=.28+p.lum*.72;const alpha=Math.min(.98,(.18+brightness*.75)*reveal);const size=base*(.78+p.lum*.34+influence*.25);const custom=phrase.split(/\s+/).filter(Boolean);const pool=custom.length?custom.concat(words):words;const word=pool[Math.floor((idx*7+p.seed*13)%pool.length)];ctx.font=`${size}px Georgia,serif`;ctx.fillStyle=`rgba(${Math.round(190+55*p.tint)},${Math.round(145+75*p.tint)},${Math.round(75+80*p.tint)},${alpha})`;ctx.fillText(word,p.x,p.y);idx++;}
+// soft focus glow around the live pointer
+if(mouse.active){const g=ctx.createRadialGradient(mouse.x,mouse.y,2,mouse.x,mouse.y,Number(strengthInput.value)*.8);g.addColorStop(0,'rgba(255,222,160,.12)');g.addColorStop(1,'rgba(255,222,160,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+}
+phraseInput.addEventListener('input',()=>{phrase=phraseInput.value.trim()||'I love you';});strengthInput.addEventListener('input',()=>strengthVal.textContent=strengthInput.value+' px');
+photoInput.addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return;const url=URL.createObjectURL(f);loadImage(url);});
+document.querySelector('#reset').addEventListener('click',()=>{mouse.x=mouse.y=mouse.tx=mouse.ty=-9999;mouse.active=false;});
+document.querySelector('#save').addEventListener('click',()=>{const a=document.createElement('a');a.download='love-text-portrait.png';a.href=canvas.toDataURL('image/png');a.click();});
+new ResizeObserver(resize).observe(shell);resize();draw();
+})();
+</script></body></html>
